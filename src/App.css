@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* :root {
+    --green-color: #5CAF90;
+    --olive-green: #82B440;
+    --black-color: black;
+    --white-color: white;
+    --second-color: #4B5966;
+    --red-color: #FF7070;
+}
+ */
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--color-second);
+}
+
+@theme{
+    --color-green  : #5CAF90;
+    --color-olive  : #82B440;
+    --color-black  :   black;
+    --color-white  :   white;
+    --color-second : #4B5966; 
+    --color-red    : #FF7070;
+    --color-kohli  : #F8F8FB;
+}
+
+nav .active{
+    color : var(--color-green);
+}
+
+.header-slider .swiper-pagination {
+  bottom: 25px !important;
+}
+
+.header-slider .swiper-pagination-bullet {
+  width: 15px;
+  height: 15px;
+  background: transparent;
+  transition: 0.3s ;
+  border: 1px solid var(--color-black);
+}
+
+.header-slider .swiper-pagination-bullet-active {
+  width: 30px;
+  border-radius: 20px;
+  background: var(--color-black);
+}
