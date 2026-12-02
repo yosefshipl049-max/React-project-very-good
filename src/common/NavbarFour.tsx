@@ -6,29 +6,46 @@ import LinksNavFour from "../components/LinksNavFour";
 
 export default function NavbarFour() {
   return (
-    <nav className="px-25 py-4 flex items-center justify-between border-y border-gray-200">
+    <nav
+      className="
+        hidden w-full flex-wrap items-center justify-between
+        gap-4 border-y border-gray-200 py-4
 
-      <div className="relative group w-fit">
-
+        px-2
+        min-[375px]:px-3
+        min-[501px]:px-4
+        min-[768px]:px-6
+        min-[993px]:flex min-[993px]:px-8
+        min-[1200px]:px-10
+        min-[1400px]:px-25
+      "
+    >
+      {/* All Categories */}
+      <div className="relative group shrink-0">
         <ButtonNavFour />
 
         <div
           className="
-            absolute top-full left-0 pt-3 w-[750px] z-50
-            invisible opacity-0 -translate-y-4
-            group-hover:visible group-hover:opacity-100 group-hover:translate-y-0
+            invisible absolute left-0 top-full z-50
+            w-[min(750px,calc(100vw-32px))] pt-3
+            -translate-y-4 opacity-0
+
             transition-all duration-500 ease-in-out
+
+            group-hover:visible
+            group-hover:translate-y-0
+            group-hover:opacity-100
           "
         >
           <CategoriesMenu />
         </div>
-
       </div>
 
+      {/* Navigation Links */}
       <LinksNavFour />
 
+      {/* Right Button */}
       <ButtonTwoNavFour />
-
     </nav>
   );
 }

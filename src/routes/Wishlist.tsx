@@ -15,6 +15,9 @@ import {
 import { useShop, type ShopProduct } from "../context/ShopContext";
 import DealProducts from "../components/DealProducts";
 
+const responsivePadding =
+  "px-[clamp(12px,calc(8.585vw_-_20.2px),100px)]";
+
 export default function Wishlist() {
   const {
     wishlistItems,
@@ -28,29 +31,30 @@ export default function Wishlist() {
 
   return (
     <>
-      <section className="px-25 py-12">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-second">
+      {/* Wishlist */}
+      <section className={`${responsivePadding} py-8 sm:py-10 lg:py-12`}>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-second">
             My Wishlist
           </h1>
 
-          <p className="text-second mt-2">
+          <p className="text-second mt-2 text-sm sm:text-base">
             Your favorite products
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-8 items-start">
           {/* Wishlist Table */}
-          <div className="col-span-2 border rounded-xl overflow-hidden">
-            <div className="p-5 border-b">
-              <h2 className="text-xl font-bold text-second">
+          <div className="min-w-0 lg:col-span-2 border rounded-xl overflow-hidden">
+            <div className="p-4 sm:p-5 border-b">
+              <h2 className="text-lg sm:text-xl font-bold text-second">
                 Wishlist Items ({wishlistItems.length})
               </h2>
             </div>
 
             {wishlistItems.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left">
+                <table className="w-full min-w-[650px] text-left">
                   <thead className="bg-green/10 text-second">
                     <tr>
                       <th className="p-4">Product</th>
@@ -69,7 +73,7 @@ export default function Wishlist() {
                             <img
                               src={item.image}
                               alt={item.title}
-                              className="w-16 h-16 object-cover rounded-lg"
+                              className="w-16 h-16 object-cover rounded-lg shrink-0"
                             />
 
                             <span className="font-semibold text-second">
@@ -78,12 +82,12 @@ export default function Wishlist() {
                           </div>
                         </td>
 
-                        <td className="p-4 text-second font-semibold">
+                        <td className="p-4 text-second font-semibold whitespace-nowrap">
                           {item.price}
                         </td>
 
                         <td className="p-4">
-                          <span className="text-green text-sm">
+                          <span className="text-green text-sm whitespace-nowrap">
                             In Stock
                           </span>
                         </td>
@@ -115,10 +119,10 @@ export default function Wishlist() {
                 </table>
               </div>
             ) : (
-              <div className="py-16 flex flex-col items-center gap-4">
+              <div className="py-12 sm:py-16 px-4 flex flex-col items-center gap-4 text-center">
                 <FaHeart className="text-5xl text-green" />
 
-                <h3 className="text-xl font-bold text-second">
+                <h3 className="text-lg sm:text-xl font-bold text-second">
                   Your Wishlist Is Empty
                 </h3>
 
@@ -133,24 +137,24 @@ export default function Wishlist() {
           </div>
 
           {/* Wishlist Summary */}
-          <div className="border rounded-xl p-6">
-            <h2 className="text-xl font-bold text-second mb-6">
+          <div className="min-w-0 border rounded-xl p-4 sm:p-6 lg:sticky lg:top-5">
+            <h2 className="text-lg sm:text-xl font-bold text-second mb-6">
               Wishlist Summary
             </h2>
 
-            <div className="flex justify-between mb-4 text-second">
+            <div className="flex justify-between gap-3 mb-4 text-second">
               <span>Total Products</span>
               <span>{wishlistItems.length}</span>
             </div>
 
-            <div className="border-t pt-4 flex justify-between font-bold text-second text-lg">
+            <div className="border-t pt-4 flex justify-between gap-3 font-bold text-second text-base sm:text-lg">
               <span>Wishlist</span>
               <span>{wishlistItems.length} Items</span>
             </div>
 
             <Link
               to="/products"
-              className="block text-center bg-green text-white py-3 rounded-lg mt-6 transition hover:opacity-90"
+              className="block text-center bg-green text-white py-3 px-3 rounded-lg mt-6 transition hover:opacity-90"
             >
               Continue Shopping
             </Link>
@@ -159,25 +163,25 @@ export default function Wishlist() {
       </section>
 
       {/* Deal Products */}
-      <section className="container mx-auto py-12 px-25">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-second">
+      <section className={`${responsivePadding} py-8 sm:py-10 lg:py-12`}>
+        <div className="mb-6 sm:mb-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-second">
             You May Also <span className="text-green">Like</span>
           </h2>
 
-          <p className="text-gray-500 mt-2">
+          <p className="text-gray-500 mt-2 text-sm sm:text-base">
             Discover more products for you
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
           {DealProducts.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer"
+              className="min-w-0 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer"
             >
               {/* Image */}
-              <div className="relative overflow-hidden group h-56 cursor-pointer">
+              <div className="relative overflow-hidden group h-48 sm:h-56 cursor-pointer">
                 <img
                   src={item.image}
                   alt={item.title}
@@ -256,16 +260,16 @@ export default function Wishlist() {
               </div>
 
               {/* Details */}
-              <div className="p-4">
+              <div className="p-3 sm:p-4">
                 <p className="text-green text-sm mb-2">
                   {item.type}
                 </p>
 
-                <h3 className="text-second font-bold text-lg mb-3">
+                <h3 className="text-second font-bold text-base sm:text-lg mb-3 break-words">
                   {item.title}
                 </h3>
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <span className="text-gray-500 text-sm">
                     {item.weight}
                   </span>
@@ -284,8 +288,8 @@ export default function Wishlist() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-gray-100 pt-3">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-green font-bold">
                       {item.price}
                     </span>
@@ -309,25 +313,25 @@ export default function Wishlist() {
       {selectedProduct && (
         <div
           onClick={() => setSelectedProduct(null)}
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white w-full max-w-4xl rounded-xl shadow-2xl overflow-hidden"
+            className="relative bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl"
           >
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setSelectedProduct(null)}
               aria-label="Close"
-              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-second hover:bg-green hover:text-white transition cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-second hover:bg-green hover:text-white transition cursor-pointer"
             >
               <FaXmark />
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2">
               {/* Product Image */}
-              <div className="h-72 md:h-[450px]">
+              <div className="h-56 sm:h-72 md:h-[450px]">
                 <img
                   src={selectedProduct.image}
                   alt={selectedProduct.title}
@@ -336,12 +340,12 @@ export default function Wishlist() {
               </div>
 
               {/* Product Information */}
-              <div className="p-6 md:p-10 flex flex-col justify-center">
+              <div className="p-5 sm:p-6 md:p-10 flex flex-col justify-center">
                 <p className="text-green text-sm mb-3">
                   {selectedProduct.type}
                 </p>
 
-                <h2 className="text-2xl md:text-3xl font-bold text-second mb-4">
+                <h2 className="text-2xl md:text-3xl font-bold text-second mb-4 break-words">
                   {selectedProduct.title}
                 </h2>
 
@@ -362,7 +366,7 @@ export default function Wishlist() {
                   Weight: {selectedProduct.weight}
                 </p>
 
-                <div className="flex items-center gap-3 mb-5">
+                <div className="flex items-center flex-wrap gap-3 mb-5">
                   <span className="text-green text-2xl font-bold">
                     {selectedProduct.price}
                   </span>

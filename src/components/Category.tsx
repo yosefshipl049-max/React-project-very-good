@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 
 const TlinksFooter = [
@@ -11,15 +12,16 @@ const TlinksFooter = [
 
 export default function Category() {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="py-2">Category</p>
-      <hr />
+    <div className="flex min-w-0 flex-col gap-2 text-sm sm:gap-3 sm:text-base">
+      <p className="py-2 font-semibold text-green">Category</p>
+
+      <hr className="w-full border-gray-200" />
 
       {TlinksFooter.map((e, index) => (
         <Link
           key={index}
           to={e.Path}
-          className="duration-300 hover:text-green underline"
+          className="w-fit max-w-full break-words py-1 transition-colors duration-300 hover:text-green"
         >
           {e.name}
         </Link>

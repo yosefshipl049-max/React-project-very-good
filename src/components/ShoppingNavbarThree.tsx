@@ -8,23 +8,25 @@ export default function ShoppingNavbarThree() {
 
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
-    0,
+    0
   );
 
   return (
-    <Link to="/cart" className="relative group">
-      <div className="flex items-center gap-3 cursor-pointer">
-        <TiShoppingBag className="text-2xl text-second group-hover:text-green transition-colors" />
+    <Link to="/cart" className="group">
+      <div className="flex cursor-pointer items-center gap-0 min-[993px]:gap-3">
 
-        <div className="text-second text-[14px] flex flex-col">
-          <span className="group-hover:text-green transition-colors">
+        <TiShoppingBag className="text-lg text-second transition-colors duration-300 group-hover:text-green sm:text-2xl" />
+
+        <div className="hidden flex-col text-[14px] text-second min-[993px]:flex">
+          <span className="transition-colors duration-300 group-hover:text-green">
             Cart
           </span>
 
-          <span className="text-black font-bold leading-4">
+          <span className="font-bold leading-4 text-black">
             {totalItems}-ITEMS
           </span>
         </div>
+
       </div>
     </Link>
   );

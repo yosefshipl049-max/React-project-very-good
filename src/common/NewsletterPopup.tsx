@@ -18,22 +18,22 @@ export default function NewsletterPopup() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
 
-      <div className="relative bg-white rounded-lg shadow-2xl w-full max-w-3xl p-5 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+      <div className="relative bg-white rounded-lg shadow-2xl w-full max-w-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-center my-auto">
 
         {/* Close Button */}
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close Newsletter"
-          className="absolute top-3 right-3 text-red-400 hover:text-red-600 text-2xl cursor-pointer transition"
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 text-red-400 hover:text-red-600 text-2xl cursor-pointer transition"
         >
           <FaXmark />
         </button>
 
         {/* Image */}
-        <div className="h-72 md:h-80 overflow-hidden rounded-lg">
+        <div className="h-44 sm:h-60 md:h-80 overflow-hidden rounded-lg">
           <img
             src={NewsletterImage}
             alt="Fresh fruits"
@@ -42,13 +42,13 @@ export default function NewsletterPopup() {
         </div>
 
         {/* Content */}
-        <div className="flex flex-col items-center text-center px-2 py-5">
+        <div className="flex flex-col items-center text-center px-2 py-3 sm:py-5">
 
-          <h2 className="text-3xl font-bold text-second mb-5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-second mb-3 sm:mb-5">
             Newsletter.
           </h2>
 
-          <p className="text-gray-500 text-lg leading-8 mb-6">
+          <p className="text-gray-500 text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 mb-4 sm:mb-6">
             Subscribe to Masterkart to stay updated.
           </p>
 
@@ -60,12 +60,12 @@ export default function NewsletterPopup() {
               type="email"
               placeholder="Email Address"
               required
-              className="w-full border border-gray-200 rounded-lg px-4 py-4 outline-none focus:border-green transition-colors text-second"
+              className="w-full border border-gray-200 rounded-lg px-3 sm:px-4 py-3 sm:py-4 outline-none focus:border-green transition-colors text-second text-sm sm:text-base"
             />
 
             <button
               type="submit"
-              className="bg-green text-white font-semibold px-7 py-3 rounded-lg mt-8 hover:opacity-90 transition cursor-pointer"
+              className="bg-green text-white font-semibold px-7 py-3 rounded-lg mt-5 sm:mt-8 hover:opacity-90 transition cursor-pointer w-full sm:w-auto"
             >
               Subscribe
             </button>

@@ -1,9 +1,10 @@
 
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import Pending from "./common/Pending";
 import Error from "./common/Error";
+import { supabase } from "./lib/supabase";
 
 import "./App.css";
 
@@ -27,12 +28,75 @@ const Track = lazy(() => import("./common/Track"));
 const English = lazy(() => import("./common/English"));
 const Dollar = lazy(() => import("./common/Dollar"));
 const Login = lazy(() => import("./common/Login"));
+const Register = lazy(() => import("./common/Register"));
+const CustomerLogin = lazy(() => import("./common/CustomerLogin"));
+
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+
+      if (mounted) {
+        setIsAuthenticated(Boolean(data.session));
+        setLoading(false);
+      }
+    }
+
+    checkSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) {
+        setIsAuthenticated(Boolean(session));
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  if (loading) return <Pending />;
+
+  if (!isAuthenticated) {
+    return <Navigate to="/customer-login" replace />;
+  }
+
+  return children;
+}
 
 export default function App() {
   const router = createBrowserRouter([
+    // Public Pages
+    {
+      path: "/register",
+      element: <Register />,
+    },
+    {
+      path: "/customer-login",
+      element: <CustomerLogin />,
+    },
+    {
+      path: "/login",
+      element: <Login />,
+    },
+
+    // Protected Pages
     {
       path: "/",
-      element: <Layout />,
+      element: (
+        <ProtectedRoute>
+          <Layout />
+        </ProtectedRoute>
+      ),
       errorElement: <Error />,
 
       children: [
@@ -70,10 +134,6 @@ export default function App() {
         { path: "track", element: <Track /> },
         { path: "english", element: <English /> },
         { path: "dollar", element: <Dollar /> },
-        { path: "login", element: <Login /> },
-
-        // Location
-        { path: "location/:city", element: <Home /> },
 
         // Shopping
         { path: "cart", element: <Cart /> },

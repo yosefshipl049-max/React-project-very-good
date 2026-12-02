@@ -1,8 +1,35 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaAngleDown } from "react-icons/fa6";
+import {
+  FaAngleDown,
+  FaPlus,
+  FaMinus,
+} from "react-icons/fa6";
 
-const TlinksNavFour = [
+type TSubLink = {
+  name: string;
+  path: string;
+};
+
+type TColumn = {
+  title: string;
+  links: TSubLink[];
+};
+
+type TNavItem = {
+  name: string;
+  path: string;
+  down?: TSubLink[];
+  columns?: TColumn[];
+};
+
+type LinksNavFourProps = {
+  mobile?: boolean;
+  onNavigate?: () => void;
+};
+
+const TlinksNavFour: TNavItem[] = [
   {
     name: "Home",
     path: "/",
@@ -95,11 +122,134 @@ const TlinksNavFour = [
   },
 ];
 
-export default function LinksNavFour() {
+export default function LinksNavFour({
+  mobile = false,
+  onNavigate,
+}: LinksNavFourProps) {
+  const [openItem, setOpenItem] = useState<string | null>(null);
+
+  const toggleItem = (name: string) => {
+    setOpenItem((current) =>
+      current === name ? null : name
+    );
+  };
+
+  // Mobile Accordion
+  if (mobile) {
+    return (
+      <ul className="flex flex-col">
+        {TlinksNavFour.map((item) => {
+          const hasChildren =
+            Boolean(item.down?.length) ||
+            Boolean(item.columns?.length);
+
+          const isOpen = openItem === item.name;
+
+          return (
+            <li
+              key={item.name}
+              className="border-b border-gray-100"
+            >
+              {/* Main Link and Plus Button */}
+              <div className="flex items-center justify-between gap-3 py-3">
+                <Link
+                  to={item.path}
+                  onClick={onNavigate}
+                  className="flex-1 text-base font-medium text-gray-700 transition-colors duration-300 hover:text-[#4bb58f]"
+                >
+                  {item.name}
+                </Link>
+
+                {hasChildren && (
+                  <button
+                    type="button"
+                    onClick={() => toggleItem(item.name)}
+                    aria-label={`${isOpen ? "Close" : "Open"} ${item.name}`}
+                    aria-expanded={isOpen}
+                    className="flex size-8 shrink-0 items-center justify-center rounded-md text-gray-600 transition-colors duration-300 hover:bg-[#4bb58f]/10 hover:text-[#4bb58f]"
+                  >
+                    {isOpen ? (
+                      <FaMinus className="text-sm" />
+                    ) : (
+                      <FaPlus className="text-sm" />
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {/* Animated Submenu */}
+              {hasChildren && (
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-500 ease-in-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="min-h-0 overflow-hidden">
+
+                    {/* Normal Links */}
+                    {item.down && (
+                      <ul className="ml-3 flex flex-col border-l-2 border-[#4bb58f]/30 pb-3 pl-3">
+                        {item.down.map((subItem) => (
+                          <li key={subItem.path}>
+                            <Link
+                              to={subItem.path}
+                              onClick={onNavigate}
+                              className="block rounded-md px-3 py-2 text-sm text-gray-500 transition-colors duration-300 hover:bg-[#4bb58f]/10 hover:text-[#4bb58f]"
+                            >
+                              {subItem.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Categories Columns */}
+                    {item.columns && (
+                      <div className="ml-3 flex flex-col gap-4 border-l-2 border-[#4bb58f]/30 pb-3 pl-3">
+                        {item.columns.map((column) => (
+                          <div key={column.title}>
+                            <h3 className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-[#4bb58f]">
+                              {column.title}
+                            </h3>
+
+                            <ul className="flex flex-col">
+                              {column.links.map((link) => (
+                                <li key={link.path}>
+                                  <Link
+                                    to={link.path}
+                                    onClick={onNavigate}
+                                    className="block rounded-md px-3 py-2 text-sm text-gray-500 transition-colors duration-300 hover:bg-[#4bb58f]/10 hover:text-[#4bb58f]"
+                                  >
+                                    {link.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  // Desktop Navigation
   return (
     <ul className="flex items-center gap-5 xl:gap-7">
       {TlinksNavFour.map((item) => (
-        <li key={item.name} className="relative group">
+        <li
+          key={item.name}
+          className="relative group"
+        >
           <Link
             to={item.path}
             className="flex items-center gap-2 py-4 text-gray-700 transition-colors duration-300 hover:text-[#4bb58f]"
@@ -111,13 +261,14 @@ export default function LinksNavFour() {
             )}
           </Link>
 
+          {/* Categories Mega Menu */}
           {item.columns && (
             <div
               className="
-                absolute top-full left-1/2 z-50 w-[min(850px,calc(100vw-32px))]
-                -translate-x-[calc(50%+30px)] pt-3
-                invisible -translate-y-3 opacity-0
-                transition-all duration-300 ease-in-out
+                invisible absolute left-1/2 top-full z-50
+                w-[min(850px,calc(100vw-32px))]
+                -translate-x-[calc(50%+30px)] translate-y-[-12px] pt-3
+                opacity-0 transition-all duration-300 ease-in-out
                 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100
               "
             >
@@ -146,11 +297,12 @@ export default function LinksNavFour() {
             </div>
           )}
 
+          {/* Normal Desktop Dropdown */}
           {item.down && (
             <div
               className="
-                absolute top-full left-0 z-50 w-[220px] pt-3
-                invisible -translate-y-3 opacity-0
+                invisible absolute left-0 top-full z-50 w-[220px] pt-3
+                -translate-y-3 opacity-0
                 transition-all duration-300 ease-in-out
                 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100
               "

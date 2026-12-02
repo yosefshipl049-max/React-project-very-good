@@ -7,19 +7,21 @@ export default function CompareNavbarThree() {
   const { compareItems } = useShop();
 
   return (
-    <Link to="/compare" className="relative group">
-      <div className="flex items-center gap-3 cursor-pointer">
-        <FaRepeat className="text-2xl text-second group-hover:text-green transition-colors" />
+    <Link to="/compare" className="group">
+      <div className="flex cursor-pointer items-center gap-0 min-[993px]:gap-3">
 
-        <div className="text-second flex flex-col text-[14px]">
-          <span className="group-hover:text-green transition-colors">
+        <FaRepeat className="text-lg text-second transition-colors duration-300 group-hover:text-green sm:text-2xl" />
+
+        <div className="hidden flex-col text-[14px] text-second min-[993px]:flex">
+          <span className="transition-colors duration-300 group-hover:text-green">
             Compare
           </span>
 
-          <span className="text-black font-bold leading-4">
+          <span className="font-bold leading-4 text-black">
             {compareItems.length}-ITEMS
           </span>
         </div>
+
       </div>
     </Link>
   );

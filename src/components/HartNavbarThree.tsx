@@ -7,19 +7,21 @@ export default function HartNavbarThree() {
   const { wishlistItems } = useShop();
 
   return (
-    <Link to="/wishlist" className="relative group">
-      <div className="flex items-center gap-3 cursor-pointer">
-        <FaRegHeart className="text-2xl group-hover:text-green transition-colors" />
+    <Link to="/wishlist" className="group">
+      <div className="flex cursor-pointer items-center gap-0 min-[993px]:gap-3">
 
-        <div className="text-second flex flex-col text-[14px]">
-          <span className="group-hover:text-green transition-colors">
+        <FaRegHeart className="text-lg transition-colors duration-300 group-hover:text-green sm:text-2xl" />
+
+        <div className="hidden flex-col text-[14px] text-second min-[993px]:flex">
+          <span className="transition-colors duration-300 group-hover:text-green">
             Wishlist
           </span>
 
-          <span className="text-black font-bold leading-4">
+          <span className="font-bold leading-4 text-black">
             {wishlistItems.length}-ITEMS
           </span>
         </div>
+
       </div>
     </Link>
   );

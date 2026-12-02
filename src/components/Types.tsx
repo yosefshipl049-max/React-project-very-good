@@ -61,51 +61,94 @@ const Typee = [
   },
 ];
 
+const responsivePadding =
+  "px-[clamp(12px,calc(8.585vw_-_20.2px),100px)]";
+
 export default function Types() {
   return (
-    <section className="container mx-auto py-12">
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6">
+    <section
+      className={`w-full py-6 sm:py-8 lg:py-12 ${responsivePadding}`}
+    >
+      <div className="grid grid-cols-2 gap-3 min-[501px]:gap-4 md:grid-cols-3 lg:gap-5 xl:grid-cols-6">
+
         {Typee.map((item) => (
           <Link
             to="/categories"
             key={item.id}
             className="
-              group relative aspect-square rounded-xl
+              group relative flex aspect-square
+              flex-col items-center justify-center
+              gap-2 overflow-hidden rounded-xl
               border border-gray-100 bg-white
-              flex flex-col items-center justify-center gap-3
-              transition-all duration-500
-              
+              p-2
+              transition-transform duration-500
+              hover:-translate-y-1
+              min-[501px]:gap-3 min-[501px]:p-3
+              md:gap-3 md:p-4
             "
             style={{
               boxShadow: `-10px 0 18px 5px ${item.shadow}`,
-              transition: "box-shadow 0.5s ease, transform 0.5s ease",
+              transition:
+                "box-shadow 0.5s ease, transform 0.5s ease",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.boxShadow = `0 0 25px 12px ${item.shadow}`;
+              e.currentTarget.style.boxShadow =
+                `0 0 25px 12px ${item.shadow}`;
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.boxShadow = `-10px 0 18px 5px ${item.shadow}`;
+              e.currentTarget.style.boxShadow =
+                `-10px 0 18px 5px ${item.shadow}`;
             }}
           >
+
+            {/* Discount */}
             {item.discount && (
-              <span className="absolute top-3 right-3 bg-green text-white text-xs font-semibold px-3 py-1 rounded-full">
+              <span className="
+                absolute right-2 top-2
+                rounded-full bg-green
+                px-2 py-1 text-[9px]
+                font-semibold text-white
+                min-[501px]:right-3 min-[501px]:top-3
+                min-[501px]:px-3 min-[501px]:text-xs
+              ">
                 {item.discount}
               </span>
             )}
 
-            <span className="text-green text-5xl">
+            {/* Icon */}
+            <span className="
+              text-3xl text-green
+              min-[375px]:text-4xl
+              min-[501px]:text-5xl
+              md:text-5xl
+            ">
               {item.icons}
             </span>
 
-            <h3 className="text-second font-bold text-lg">
+            {/* Title */}
+            <h3 className="
+              text-center text-sm
+              font-bold text-second
+              min-[501px]:text-base
+              md:text-lg
+            ">
               {item.name}
             </h3>
 
-            <p className="text-gray-500 text-sm">
+            {/* Description */}
+            <p className="
+              text-center text-[9px]
+              text-gray-500
+              min-[375px]:text-[10px]
+              min-[501px]:text-xs
+              md:text-sm
+            ">
               {item.description}
             </p>
+
           </Link>
         ))}
+
       </div>
     </section>
   );
