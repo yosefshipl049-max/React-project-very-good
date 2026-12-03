@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -35,6 +35,17 @@ export default function Register() {
     setError(false);
 
     const email = formData.email.trim().toLowerCase();
+
+    if (
+      !formData.firstName.trim() ||
+      !formData.lastName.trim() ||
+      !email ||
+      !formData.phone.trim()
+    ) {
+      setError(true);
+      setMessage("من فضلك أكمل جميع البيانات");
+      return;
+    }
 
     if (formData.password !== formData.confirmPassword) {
       setError(true);
@@ -73,31 +84,31 @@ export default function Register() {
       // حفظ بيانات المستخدم في جدول profiles
       const { error: profileError } = await supabase
         .from("profiles")
-        .upsert(
-          {
-            id: data.user.id,
-            first_name: formData.firstName.trim(),
-            last_name: formData.lastName.trim(),
-            phone: formData.phone.trim(),
-          },
-          { onConflict: "id" },
-        );
+        .upsert({
+          id: data.user.id,
+          first_name: formData.firstName.trim(),
+          last_name: formData.lastName.trim(),
+          phone: formData.phone.trim(),
+        });
 
-      if (profileError) {
-        console.error("Profile Error:", profileError);
-      }
+      if (profileError) throw profileError;
 
+      // منع الدخول التلقائي بعد التسجيل
       if (data.session) {
-        setMessage("تم إنشاء الحساب بنجاح، جاري تحويلك...");
+        const { error: signOutError } =
+          await supabase.auth.signOut({ scope: "local" });
 
-        setTimeout(() => {
-          navigate("/");
-        }, 1200);
-      } else {
-        setMessage(
-          "تم إنشاء الحساب. افتح بريدك الإلكتروني وأكد الحساب مرة واحدة، ثم سجل الدخول."
-        );
+        if (signOutError) throw signOutError;
       }
+
+      // الانتقال إلى تسجيل الدخول مع إرسال البريد
+      navigate("/customer-login", {
+        replace: true,
+        state: {
+          email,
+          registered: true,
+        },
+      });
     } catch (err) {
       setError(true);
 
@@ -112,149 +123,111 @@ export default function Register() {
   }
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-[#F8F8FB] px-4 py-12">
-      <div className="w-full max-w-[520px] rounded-2xl bg-white p-6 shadow-lg sm:p-10">
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 text-3xl font-bold text-[#4B5966]">
-            Create Account
-          </h1>
+    <section className="min-h-screen flex items-center justify-center px-4 py-10 bg-gray-50">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md bg-white shadow-md rounded-xl p-6 sm:p-8"
+      >
+        <h1 className="text-3xl font-bold text-second mb-2">
+          Create Account
+        </h1>
 
-          <p className="text-sm text-gray-500">
-            Create your account and start shopping
-          </p>
+        <p className="text-gray-500 mb-7">
+          Create your account to get started
+        </p>
+
+        <div className="space-y-4">
+          <input
+            type="text"
+            name="firstName"
+            placeholder="First Name"
+            value={formData.firstName}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
+
+          <input
+            type="text"
+            name="lastName"
+            placeholder="Last Name"
+            value={formData.lastName}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
+
+          <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
+
+          <input
+            type="tel"
+            name="phone"
+            placeholder="Phone Number"
+            value={formData.phone}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
+
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            minLength={6}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
+
+          <input
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm Password"
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            minLength={6}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:border-green-500"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                First Name
-              </label>
-
-              <input
-                type="text"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleChange}
-                placeholder="First Name"
-                required
-                className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Last Name
-              </label>
-
-              <input
-                type="text"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleChange}
-                placeholder="Last Name"
-                required
-                className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="example@email.com"
-              required
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Phone Number
-            </label>
-
-            <input
-              type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="Phone Number"
-              required
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Password
-            </label>
-
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Password"
-              required
-              minLength={6}
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Confirm Password
-            </label>
-
-            <input
-              type="password"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm Password"
-              required
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
-            />
-          </div>
-
-          {message && (
-            <p
-              className={`rounded-lg p-3 text-sm ${
-                error
-                  ? "bg-red-50 text-red-600"
-                  : "bg-green-50 text-green-600"
-              }`}
-            >
-              {message}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-[#5CAF90] py-3 font-semibold text-white transition hover:bg-[#4B5966] disabled:cursor-not-allowed disabled:opacity-60"
+        {message && (
+          <p
+            className={`mt-4 text-sm ${
+              error ? "text-red-500" : "text-green-600"
+            }`}
           >
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-        </form>
+            {message}
+          </p>
+        )}
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg font-semibold transition disabled:opacity-50"
+        >
+          {loading ? "Creating Account..." : "Register"}
+        </button>
+
+        <p className="text-center text-gray-500 mt-5">
           Already have an account?{" "}
           <Link
             to="/customer-login"
-            className="font-semibold text-[#5CAF90] hover:underline"
+            className="text-green-600 font-semibold"
           >
             Login
           </Link>
         </p>
-      </div>
+      </form>
     </section>
   );
 }

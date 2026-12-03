@@ -1,15 +1,27 @@
 
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+
+type LoginState = {
+  email?: string;
+  registered?: boolean;
+};
 
 export default function CustomerLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [email, setEmail] = useState("");
+  const state = location.state as LoginState | null;
+
+  const [email, setEmail] = useState(state?.email ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    state?.registered
+      ? "تم إنشاء حسابك بنجاح، سجل الدخول الآن"
+      : "",
+  );
   const [error, setError] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -22,16 +34,28 @@ export default function CustomerLogin() {
     try {
       const { error: loginError } =
         await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim().toLowerCase(),
           password,
         });
 
-      if (loginError) throw loginError;
+      if (loginError) {
+        const errorMessage = loginError.message.toLowerCase();
+
+        if (errorMessage.includes("invalid login credentials")) {
+          throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+        }
+
+        if (errorMessage.includes("email not confirmed")) {
+          throw new Error("البريد الإلكتروني غير مؤكد");
+        }
+
+        throw new Error("حدث خطأ أثناء تسجيل الدخول، حاول مرة أخرى");
+      }
 
       setMessage("تم تسجيل الدخول بنجاح");
 
       setTimeout(() => {
-        navigate("/");
+        navigate("/", { replace: true });
       }, 1000);
     } catch (err) {
       setError(true);
@@ -69,6 +93,7 @@ export default function CustomerLogin() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="example@email.com"
+              autoComplete="email"
               required
               className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
             />
@@ -84,6 +109,7 @@ export default function CustomerLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
+              autoComplete="current-password"
               required
               className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
             />
