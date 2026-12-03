@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -19,7 +19,7 @@ export default function Register() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
@@ -33,6 +33,8 @@ export default function Register() {
 
     setMessage("");
     setError(false);
+
+    const email = formData.email.trim().toLowerCase();
 
     if (formData.password !== formData.confirmPassword) {
       setError(true);
@@ -49,44 +51,60 @@ export default function Register() {
     try {
       setLoading(true);
 
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-            phone: formData.phone,
+      const { data, error: signUpError } =
+        await supabase.auth.signUp({
+          email,
+          password: formData.password,
+          options: {
+            data: {
+              first_name: formData.firstName.trim(),
+              last_name: formData.lastName.trim(),
+              phone: formData.phone.trim(),
+            },
           },
-        },
-      });
+        });
 
       if (signUpError) throw signUpError;
 
-      if (data.session && data.user) {
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .upsert({
+      if (!data.user) {
+        throw new Error("لم يتم إنشاء الحساب، حاول مرة أخرى");
+      }
+
+      // حفظ بيانات المستخدم في جدول profiles
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .upsert(
+          {
             id: data.user.id,
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-            phone: formData.phone,
-          });
+            first_name: formData.firstName.trim(),
+            last_name: formData.lastName.trim(),
+            phone: formData.phone.trim(),
+          },
+          { onConflict: "id" },
+        );
 
-        if (profileError) throw profileError;
+      if (profileError) {
+        console.error("Profile Error:", profileError);
+      }
 
-        setMessage("تم إنشاء الحساب بنجاح");
+      if (data.session) {
+        setMessage("تم إنشاء الحساب بنجاح، جاري تحويلك...");
 
         setTimeout(() => {
           navigate("/");
         }, 1200);
       } else {
-        setMessage("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب.");
+        setMessage(
+          "تم إنشاء الحساب. افتح بريدك الإلكتروني وأكد الحساب مرة واحدة، ثم سجل الدخول."
+        );
       }
     } catch (err) {
       setError(true);
+
       setMessage(
-        err instanceof Error ? err.message : "حدث خطأ أثناء إنشاء الحساب",
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء إنشاء الحساب"
       );
     } finally {
       setLoading(false);
@@ -185,6 +203,7 @@ export default function Register() {
               onChange={handleChange}
               placeholder="Password"
               required
+              minLength={6}
               className="w-full rounded-lg border border-gray-200 px-4 py-3 outline-none transition focus:border-[#5CAF90]"
             />
           </div>
