@@ -70,10 +70,9 @@ export default function Types() {
       className={`w-full py-6 sm:py-8 lg:py-12 ${responsivePadding}`}
     >
       <div className="grid grid-cols-2 gap-3 min-[501px]:gap-4 md:grid-cols-3 lg:gap-5 xl:grid-cols-6">
-
         {Typee.map((item) => (
           <Link
-            to="/categories"
+            to={`/categoris/${item.name.toLowerCase()}`}
             key={item.id}
             className="
               group relative flex aspect-square
@@ -100,55 +99,56 @@ export default function Types() {
                 `-10px 0 18px 5px ${item.shadow}`;
             }}
           >
-
-            {/* Discount */}
             {item.discount && (
-              <span className="
-                absolute right-2 top-2
-                rounded-full bg-green
-                px-2 py-1 text-[9px]
-                font-semibold text-white
-                min-[501px]:right-3 min-[501px]:top-3
-                min-[501px]:px-3 min-[501px]:text-xs
-              ">
+              <span
+                className="
+                  absolute right-2 top-2
+                  rounded-full bg-green
+                  px-2 py-1 text-[9px]
+                  font-semibold text-white
+                  min-[501px]:right-3 min-[501px]:top-3
+                  min-[501px]:px-3 min-[501px]:text-xs
+                "
+              >
                 {item.discount}
               </span>
             )}
 
-            {/* Icon */}
-            <span className="
-              text-3xl text-green
-              min-[375px]:text-4xl
-              min-[501px]:text-5xl
-              md:text-5xl
-            ">
+            <span
+              className="
+                text-3xl text-green
+                min-[375px]:text-4xl
+                min-[501px]:text-5xl
+                md:text-5xl
+              "
+            >
               {item.icons}
             </span>
 
-            {/* Title */}
-            <h3 className="
-              text-center text-sm
-              font-bold text-second
-              min-[501px]:text-base
-              md:text-lg
-            ">
+            <h3
+              className="
+                text-center text-sm
+                font-bold text-second
+                min-[501px]:text-base
+                md:text-lg
+              "
+            >
               {item.name}
             </h3>
 
-            {/* Description */}
-            <p className="
-              text-center text-[9px]
-              text-gray-500
-              min-[375px]:text-[10px]
-              min-[501px]:text-xs
-              md:text-sm
-            ">
+            <p
+              className="
+                text-center text-[9px]
+                text-gray-500
+                min-[375px]:text-[10px]
+                min-[501px]:text-xs
+                md:text-sm
+              "
+            >
               {item.description}
             </p>
-
           </Link>
         ))}
-
       </div>
     </section>
   );

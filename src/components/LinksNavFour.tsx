@@ -1,11 +1,6 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FaAngleDown,
-  FaPlus,
-  FaMinus,
-} from "react-icons/fa6";
+import { FaAngleDown, FaPlus, FaMinus } from "react-icons/fa6";
 
 type TSubLink = {
   name: string;
@@ -111,9 +106,16 @@ const TlinksNavFour: TNavItem[] = [
     name: "Pages",
     path: "/pages",
     down: [
-      { name: "About Us", path: "/pages/about" },
-      { name: "Contact Us", path: "/pages/contact" },
-      { name: "FAQ", path: "/pages/faq" },
+      { name: "About Us", path: "/pages/about-us" },
+      { name: "Delivery Information", path: "/pages/delivery" },
+      { name: "Legal Notice", path: "/pages/legal-notice" },
+      { name: "Terms & Conditions", path: "/pages/terms-and-conditions" },
+      { name: "Secure Payment", path: "/pages/secure-payment" },
+      { name: "Contact Us", path: "/pages/contact-us" },
+      { name: "Return Policy", path: "/pages/return-policy" },
+      { name: "Payment Methods", path: "/pages/payments" },
+      { name: "Become a Vendor", path: "/pages/become-a-vendor" },
+      { name: "Affiliate Program", path: "/pages/affiliate-program" },
     ],
   },
   {
@@ -129,9 +131,7 @@ export default function LinksNavFour({
   const [openItem, setOpenItem] = useState<string | null>(null);
 
   const toggleItem = (name: string) => {
-    setOpenItem((current) =>
-      current === name ? null : name
-    );
+    setOpenItem((current) => (current === name ? null : name));
   };
 
   // Mobile Accordion
@@ -140,16 +140,12 @@ export default function LinksNavFour({
       <ul className="flex flex-col">
         {TlinksNavFour.map((item) => {
           const hasChildren =
-            Boolean(item.down?.length) ||
-            Boolean(item.columns?.length);
+            Boolean(item.down?.length) || Boolean(item.columns?.length);
 
           const isOpen = openItem === item.name;
 
           return (
-            <li
-              key={item.name}
-              className="border-b border-gray-100"
-            >
+            <li key={item.name} className="border-b border-gray-100">
               {/* Main Link and Plus Button */}
               <div className="flex items-center justify-between gap-3 py-3">
                 <Link
@@ -187,7 +183,6 @@ export default function LinksNavFour({
                   }`}
                 >
                   <div className="min-h-0 overflow-hidden">
-
                     {/* Normal Links */}
                     {item.down && (
                       <ul className="ml-3 flex flex-col border-l-2 border-[#4bb58f]/30 pb-3 pl-3">
@@ -231,7 +226,6 @@ export default function LinksNavFour({
                         ))}
                       </div>
                     )}
-
                   </div>
                 </div>
               )}
@@ -246,10 +240,7 @@ export default function LinksNavFour({
   return (
     <ul className="flex items-center gap-5 xl:gap-7">
       {TlinksNavFour.map((item) => (
-        <li
-          key={item.name}
-          className="relative group"
-        >
+        <li key={item.name} className="relative group">
           <Link
             to={item.path}
             className="flex items-center gap-2 py-4 text-gray-700 transition-colors duration-300 hover:text-[#4bb58f]"

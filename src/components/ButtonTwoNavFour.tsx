@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {useLocation } from "react-router-dom";
 import { IoLocationOutline } from "react-icons/io5";
 import { FaAngleDown, FaPlus } from "react-icons/fa6";
 
@@ -14,11 +14,30 @@ const locations = [
 ];
 
 export default function ButtonTwoNavFour() {
-  const [selected, setSelected] = useState<number>(0);
+  const location = useLocation();
+
+  const [selected, setSelected] = useState<number>(() => {
+    const index = locations.findIndex(
+      (item) => item.path === window.location.pathname
+    );
+
+    return index >= 0 ? index : 0;
+  });
+
+  useEffect(() => {
+    const index = locations.findIndex(
+      (item) => item.path === location.pathname
+    );
+
+    if (index >= 0) {
+      setSelected(index);
+    }
+  }, [location.pathname]);
 
   return (
     <div className="relative group w-fit">
       <button
+        type="button"
         className="
           flex items-center justify-center gap-2
           px-5 py-3
@@ -47,10 +66,9 @@ export default function ButtonTwoNavFour() {
         "
       >
         <ul className="bg-white shadow-xl border border-gray-100 rounded-xl p-3 flex flex-col gap-1">
-          {locations.map((location, index) => (
-            <li key={location.path}>
-              <Link
-                to={location.path}
+          {locations.map((item, index) => (
+            <li key={item.path}>
+              <p
                 onClick={() => setSelected(index)}
                 className={`
                   flex items-center gap-3 p-3 rounded-lg
@@ -68,8 +86,8 @@ export default function ButtonTwoNavFour() {
                   <FaPlus className="absolute text-[8px] bg-white rounded-full -top-1 -right-1" />
                 </span>
 
-                <span>{location.name}</span>
-              </Link>
+                <span>{item.name}</span>
+              </p>
             </li>
           ))}
         </ul>

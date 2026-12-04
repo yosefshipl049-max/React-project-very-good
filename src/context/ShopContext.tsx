@@ -48,6 +48,7 @@ type ShopContextType = {
   toggleCompare: (product: ShopProduct) => void;
   removeFromCart: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
+  clearCart: () => Promise<boolean>;
 };
 
 const ShopContext = createContext<ShopContextType | null>(null);
@@ -77,15 +78,36 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setMessage("");
   };
 
-  // Listen to Supabase authentication changes
+  // Load current session and listen to authentication changes
   useEffect(() => {
+    let active = true;
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+
       setUserId(session?.user.id ?? null);
     });
 
+    async function loadSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Session loading error:", error.message);
+        setUserId(null);
+        return;
+      }
+
+      setUserId(data.session?.user.id ?? null);
+    }
+
+    void loadSession();
+
     return () => {
+      active = false;
       subscription.unsubscribe();
     };
   }, []);
@@ -131,7 +153,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    fetchProducts();
+    void fetchProducts();
 
     return () => {
       active = false;
@@ -142,7 +164,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    // No logged-in customer: show empty data
     if (!userId) {
       setCartItems([]);
       setWishlistItems([]);
@@ -171,6 +192,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (!active) return;
 
       if (error) {
+        console.error("Customer items loading error:", error.message);
         setMessage("حدث خطأ أثناء تحميل بيانات حسابك");
         setItemsLoading(false);
         return;
@@ -181,7 +203,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setItemsLoading(false);
     }
 
-    fetchCustomerItems();
+    void fetchCustomerItems();
 
     return () => {
       active = false;
@@ -190,54 +212,46 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   // Convert saved product IDs into full product objects
   useEffect(() => {
-    if (
-      !userId ||
-      savedOwnerId !== userId ||
-      itemsLoading ||
-      productsLoading
-    ) {
+    if (!userId || savedOwnerId !== userId) {
+      setCartItems([]);
+      setWishlistItems([]);
+      setCompareItems([]);
       return;
     }
 
-    const getProduct = (id: number) =>
-      products.find((product) => product.id === Number(id));
+    const productMap = new Map(
+      products.map((product) => [product.id, product]),
+    );
 
-    const cart: CartItem[] = [];
-    const wishlist: ShopProduct[] = [];
-    const compare: ShopProduct[] = [];
+    const customerCart: CartItem[] = [];
+    const customerWishlist: ShopProduct[] = [];
+    const customerCompare: ShopProduct[] = [];
 
-    savedItems.forEach((item) => {
-      const product = getProduct(item.product_id);
+    savedItems.forEach((savedItem) => {
+      const product = productMap.get(savedItem.product_id);
 
       if (!product) return;
 
-      if (item.item_type === "cart") {
-        cart.push({
+      if (savedItem.item_type === "cart") {
+        customerCart.push({
           ...product,
-          quantity: item.quantity,
+          quantity: Math.max(1, savedItem.quantity || 1),
         });
       }
 
-      if (item.item_type === "wishlist") {
-        wishlist.push(product);
+      if (savedItem.item_type === "wishlist") {
+        customerWishlist.push(product);
       }
 
-      if (item.item_type === "compare") {
-        compare.push(product);
+      if (savedItem.item_type === "compare") {
+        customerCompare.push(product);
       }
     });
 
-    setCartItems(cart);
-    setWishlistItems(wishlist);
-    setCompareItems(compare);
-  }, [
-    userId,
-    savedOwnerId,
-    savedItems,
-    products,
-    productsLoading,
-    itemsLoading,
-  ]);
+    setCartItems(customerCart);
+    setWishlistItems(customerWishlist);
+    setCompareItems(customerCompare);
+  }, [savedItems, products, userId, savedOwnerId]);
 
   // Save or update an item in Supabase
   const saveCustomerItem = async (
@@ -247,11 +261,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   ) => {
     if (!userId) return false;
 
+    const currentUserId = userId;
+
     const { error } = await supabase
       .from("customer_shop_items")
       .upsert(
         {
-          user_id: userId,
+          user_id: currentUserId,
           product_id: productId,
           item_type: itemType,
           quantity,
@@ -262,6 +278,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       );
 
     if (error) {
+      console.error("Save customer item error:", error.message);
       setMessage("حصل خطأ أثناء حفظ البيانات");
       return false;
     }
@@ -276,14 +293,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   ) => {
     if (!userId) return false;
 
+    const currentUserId = userId;
+
     const { error } = await supabase
       .from("customer_shop_items")
       .delete()
-      .eq("user_id", userId)
+      .eq("user_id", currentUserId)
       .eq("product_id", productId)
       .eq("item_type", itemType);
 
     if (error) {
+      console.error("Delete customer item error:", error.message);
       setMessage("حصل خطأ أثناء حذف المنتج");
       return false;
     }
@@ -293,7 +313,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   // Add to cart
   const addToCart = (product: ShopProduct) => {
-    if (!userId || itemsLoading) {
+    if (!userId || itemsLoading || savedOwnerId !== userId) {
       setMessage("سجل الدخول أولاً");
       return;
     }
@@ -322,7 +342,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   // Toggle wishlist
   const toggleWishlist = (product: ShopProduct) => {
-    if (!userId || itemsLoading) {
+    if (!userId || itemsLoading || savedOwnerId !== userId) {
       setMessage("سجل الدخول أولاً");
       return;
     }
@@ -352,7 +372,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   // Toggle compare
   const toggleCompare = (product: ShopProduct) => {
-    if (!userId || itemsLoading) {
+    if (!userId || itemsLoading || savedOwnerId !== userId) {
       setMessage("سجل الدخول أولاً");
       return;
     }
@@ -402,6 +422,35 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     void saveCustomerItem(id, "cart", quantity);
   };
 
+  // Clear cart from Supabase for the current customer
+  const clearCart = async (): Promise<boolean> => {
+    if (!userId || savedOwnerId !== userId) {
+      setMessage("سجل الدخول أولاً");
+      return false;
+    }
+
+    const currentUserId = userId;
+
+    const { error } = await supabase
+      .from("customer_shop_items")
+      .delete()
+      .eq("user_id", currentUserId)
+      .eq("item_type", "cart");
+
+    if (error) {
+      console.error("Clear cart error:", error.message);
+      setMessage("حصل خطأ أثناء تفريغ السلة");
+      return false;
+    }
+
+    setCartItems([]);
+    setSavedItems((prev) =>
+      prev.filter((item) => item.item_type !== "cart"),
+    );
+
+    return true;
+  };
+
   return (
     <ShopContext.Provider
       value={{
@@ -418,6 +467,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         toggleCompare,
         removeFromCart,
         updateQuantity,
+        clearCart,
       }}
     >
       {children}

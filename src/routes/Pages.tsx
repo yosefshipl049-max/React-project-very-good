@@ -13,6 +13,9 @@ import {
   FaCreditCard,
   FaStore,
   FaUsers,
+  FaBasketShopping,
+  FaLayerGroup,
+  FaHeadset,
 } from "react-icons/fa6";
 
 import type { IconType } from "react-icons";
@@ -261,16 +264,231 @@ const pages: Record<string, PageData> = {
   },
 };
 
+const responsivePadding =
+  "px-[clamp(12px,calc(8.585vw_-_20.2px),100px)]";
+
 const pageLinks = Object.entries(pages).map(([slug, page]) => ({
   slug,
   title: page.title,
+  description: page.description,
   icon: page.icon,
 }));
+
+const features = [
+  {
+    title: "Easy Shopping",
+    description:
+      "Enjoy a simple and convenient way to explore and shop for your favorite products.",
+    icon: FaBasketShopping,
+  },
+  {
+    title: "Explore Categories",
+    description:
+      "Discover different products and browse our store categories with ease.",
+    icon: FaLayerGroup,
+  },
+  {
+    title: "Customer Support",
+    description:
+      "Find useful information and get help whenever you need assistance.",
+    icon: FaHeadset,
+  },
+];
+
+function PagesHome() {
+  return (
+    <main className="overflow-hidden bg-white">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#F3F8F5]">
+        <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-green/10 blur-3xl" />
+        <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[#82B440]/10 blur-3xl" />
+
+        <div
+          className={`relative mx-auto flex max-w-[1400px] flex-col items-center py-16 text-center sm:py-20 lg:py-24 ${responsivePadding}`}
+        >
+          <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-white text-3xl text-green shadow-md">
+            <FaLayerGroup />
+          </div>
+
+          <span className="mb-3 rounded-full bg-green/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-green">
+            Explore Grabit
+          </span>
+
+          <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-second sm:text-5xl">
+            Explore Our Pages
+          </h1>
+
+          <p className="max-w-2xl text-sm leading-7 text-gray-500 sm:text-base">
+            Everything you need to know about Grabit in one place. Explore our
+            information pages, discover our services and find the answers
+            you're looking for.
+          </p>
+
+          <div className="mt-8 h-1 w-20 rounded-full bg-green" />
+        </div>
+      </section>
+
+      {/* Breadcrumb */}
+      <div className={`${responsivePadding} mx-auto max-w-[1400px] pt-8`}>
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          <Link to="/" className="transition hover:text-green">
+            Home
+          </Link>
+          <FaArrowRight className="text-[10px]" />
+          <span className="font-semibold text-green">Pages</span>
+        </div>
+      </div>
+
+      {/* Pages Cards */}
+      <section
+        className={`mx-auto max-w-[1400px] py-12 sm:py-16 ${responsivePadding}`}
+      >
+        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-green">
+              Grabit Information
+            </span>
+
+            <h2 className="text-2xl font-extrabold text-second sm:text-3xl">
+              Explore All Pages
+            </h2>
+          </div>
+
+          <p className="max-w-md text-sm leading-6 text-gray-500">
+            Browse our pages to learn more about shopping, payments,
+            delivery and everything related to Grabit.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-5">
+          {pageLinks.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.slug}
+                to={`/pages/${item.slug}`}
+                className="group flex min-h-[190px] flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-green/30 hover:shadow-lg sm:p-6"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-green/10 text-2xl text-green transition-all duration-300 group-hover:bg-green group-hover:text-white sm:size-14">
+                    <Icon />
+                  </div>
+
+                  <span className="flex size-9 items-center justify-center rounded-full bg-gray-50 text-sm text-gray-400 transition-all duration-300 group-hover:bg-green group-hover:text-white">
+                    <FaArrowRight />
+                  </span>
+                </div>
+
+                <h3 className="mb-2 text-base font-bold text-second transition-colors group-hover:text-green sm:text-lg">
+                  {item.title}
+                </h3>
+
+                <p className="mb-4 flex-1 text-sm leading-6 text-gray-500">
+                  {item.description}
+                </p>
+
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-green">
+                  Read More
+                  <FaArrowRight className="text-xs transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Grabit Features */}
+      <section className={`bg-[#F8F8FB] py-14 sm:py-16 ${responsivePadding}`}>
+        <div className="mx-auto max-w-[1400px]">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-green">
+              Why Grabit?
+            </span>
+
+            <h2 className="mb-3 text-2xl font-extrabold text-second sm:text-3xl">
+              Everything Made Easier
+            </h2>
+
+            <p className="text-sm leading-7 text-gray-500 sm:text-base">
+              We aim to make your online shopping experience simple,
+              organized and convenient.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {features.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.title}
+                  className="group flex min-h-[140px] items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-green/30 hover:shadow-lg sm:p-6"
+                >
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-green/10 text-2xl text-green transition-all duration-300 group-hover:bg-green group-hover:text-white sm:size-14">
+                    <Icon />
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="mb-2 text-base font-bold text-second">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-sm leading-6 text-gray-500">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Help Banner */}
+      <section className={`${responsivePadding} py-12 sm:py-16`}>
+        <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-2xl bg-second p-7 text-white sm:p-10 lg:p-12">
+          <div className="absolute -right-10 -top-16 size-48 rounded-full bg-white/5" />
+          <div className="absolute -bottom-20 left-1/3 size-56 rounded-full bg-green/10 blur-2xl" />
+
+          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <span className="mb-2 block text-sm font-semibold text-[#A8D8BD]">
+                NEED MORE HELP?
+              </span>
+
+              <h2 className="mb-2 text-2xl font-bold sm:text-3xl">
+                We're Here For You
+              </h2>
+
+              <p className="max-w-lg text-sm leading-7 text-gray-300">
+                Have questions or need assistance? Visit our help center
+                to find the information you need.
+              </p>
+            </div>
+
+            <Link
+              to="/help"
+              className="inline-flex shrink-0 items-center gap-3 rounded-full bg-green px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-second"
+            >
+              Get Help <FaArrowRight />
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
 
 export default function Pages() {
   const { section } = useParams();
 
-  const page = section ? pages[section] : null;
+  // Main Pages landing page
+  if (!section) {
+    return <PagesHome />;
+  }
+
+  const page = pages[section];
 
   if (!page) {
     return (
@@ -287,10 +505,10 @@ export default function Pages() {
           </p>
 
           <Link
-            to="/"
+            to="/pages"
             className="inline-flex items-center gap-2 rounded-full bg-green px-7 py-3 font-semibold text-white transition hover:bg-second"
           >
-            Back To Home <FaArrowRight />
+            Back To Pages <FaArrowRight />
           </Link>
         </div>
       </main>
@@ -306,8 +524,8 @@ export default function Pages() {
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-green/10 blur-3xl" />
         <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[#82B440]/10 blur-3xl" />
 
-        <div className="relative mx-auto flex max-w-[1400px] flex-col items-center px-4 py-16 text-center sm:px-8 sm:py-20 lg:py-24">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl text-green shadow-md">
+        <div className={`relative mx-auto flex max-w-[1400px] flex-col items-center py-16 text-center sm:py-20 lg:py-24 ${responsivePadding}`}>
+          <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-white text-3xl text-green shadow-md">
             <PageIcon />
           </div>
 
@@ -318,7 +536,7 @@ export default function Pages() {
 
             <FaArrowRight className="text-[10px]" />
 
-            <Link to="/pages/about-us" className="transition hover:text-green">
+            <Link to="/pages" className="transition hover:text-green">
               Pages
             </Link>
 
@@ -348,7 +566,7 @@ export default function Pages() {
       </section>
 
       {/* Main Content */}
-      <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 py-12 sm:px-8 lg:grid-cols-[280px_1fr] lg:gap-12 lg:py-16">
+      <section className={`mx-auto grid max-w-[1400px] grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-[280px_1fr] lg:gap-12 ${responsivePadding}`}>
         {/* Sidebar */}
         <aside className="h-fit rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
           <h3 className="mb-4 text-lg font-bold text-second">
@@ -388,7 +606,7 @@ export default function Pages() {
         {/* Dynamic Content */}
         <div className="min-w-0">
           <div className="mb-8 flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green/10 text-xl text-green">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-green/10 text-xl text-green">
               <PageIcon />
             </div>
 
@@ -410,7 +628,7 @@ export default function Pages() {
                 className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-green/30 hover:shadow-lg sm:p-8"
               >
                 <div className="mb-4 flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F8F5] font-bold text-green transition-colors group-hover:bg-green group-hover:text-white">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F8F5] font-bold text-green transition-colors group-hover:bg-green group-hover:text-white">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
@@ -419,7 +637,7 @@ export default function Pages() {
                   </h3>
                 </div>
 
-                <p className="pl-0 text-sm leading-8 text-gray-500 sm:pl-14 sm:text-base">
+                <p className="text-sm leading-8 text-gray-500 sm:pl-14 sm:text-base">
                   {item.text}
                 </p>
               </article>

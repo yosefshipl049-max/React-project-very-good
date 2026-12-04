@@ -74,8 +74,11 @@ export default function LoginIn() {
 
   useEffect(() => {
     let mounted = true;
+    let requestId = 0;
 
     async function loadUser(authUser: UserData | null) {
+      const currentRequest = ++requestId;
+
       if (!authUser) {
         if (mounted) {
           setUser(null);
@@ -106,22 +109,17 @@ export default function LoginIn() {
         .eq("id", authUser.id)
         .maybeSingle();
 
-      if (!mounted) return;
+      if (!mounted || currentRequest !== requestId) return;
 
       if (profileError) {
         console.error("Profile loading error:", profileError.message);
       }
 
       const savedName = profile?.first_name?.trim() || "";
-
-      // الاسم الموجود في profiles له الأولوية.
-      // لو مش موجود، نستخدم الاسم الموجود في بيانات التسجيل.
       const finalName = savedName || metadataName;
 
       setFirstName(finalName);
 
-      // لو الاسم موجود في metadata لكنه مش محفوظ في profiles،
-      // نحفظه تلقائياً للحساب الحالي.
       if (!savedName && metadataName) {
         const { error: saveError } = await supabase
           .from("profiles")
@@ -135,29 +133,17 @@ export default function LoginIn() {
             { onConflict: "id" },
           );
 
+        if (!mounted || currentRequest !== requestId) return;
+
         if (saveError) {
           console.error("Profile saving error:", saveError.message);
         }
       }
 
-      if (mounted) {
+      if (mounted && currentRequest === requestId) {
         setLoading(false);
       }
     }
-
-    async function getUser() {
-      const { data, error } = await supabase.auth.getUser();
-
-      if (error) {
-        console.error("User loading error:", error.message);
-      }
-
-      if (mounted) {
-        await loadUser(data.user as UserData | null);
-      }
-    }
-
-    void getUser();
 
     const {
       data: { subscription },
@@ -169,8 +155,25 @@ export default function LoginIn() {
       }, 0);
     });
 
+    async function getCurrentSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Session loading error:", error.message);
+        await loadUser(null);
+        return;
+      }
+
+      await loadUser(data.session?.user as UserData | null);
+    }
+
+    void getCurrentSession();
+
     return () => {
       mounted = false;
+      requestId++;
       subscription.unsubscribe();
     };
   }, []);
