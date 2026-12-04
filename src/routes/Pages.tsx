@@ -13,7 +13,6 @@ import {
   FaCreditCard,
   FaStore,
   FaUsers,
-  FaHouse,
 } from "react-icons/fa6";
 
 import type { IconType } from "react-icons";
