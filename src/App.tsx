@@ -1,6 +1,17 @@
 
-import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Navigate,
+} from "react-router-dom";
+
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 import Pending from "./common/Pending";
 import Error from "./common/Error";
@@ -9,6 +20,7 @@ import { supabase } from "./lib/supabase";
 import "./App.css";
 
 const Layout = lazy(() => import("./Layout"));
+
 const Home = lazy(() => import("./routes/Home"));
 const Categoris = lazy(() => import("./routes/Categoris"));
 const Products = lazy(() => import("./routes/products"));
@@ -75,7 +87,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 export default function App() {
   const router = createBrowserRouter([
-    // Public Pages
+    // Authentication Pages
     {
       path: "/register",
       element: <Register />,
@@ -89,45 +101,38 @@ export default function App() {
       element: <Login />,
     },
 
-    // Protected Pages
+    // Main Layout
     {
       path: "/",
-      element: (
-        <ProtectedRoute>
-          <Layout />
-        </ProtectedRoute>
-      ),
+      element: <Layout />,
       errorElement: <Error />,
 
       children: [
-        // Home
+        // Public Home
         { index: true, element: <Home /> },
         { path: "home/:style", element: <Home /> },
 
-        // Categories
+        // Public Categories
         { path: "categoris", element: <Categoris /> },
         { path: "categoris/:category", element: <Categoris /> },
         { path: "category/:category", element: <Categoris /> },
 
-        // Products
+        // Public Products
         { path: "products", element: <Products /> },
         { path: "products/:filter", element: <Products /> },
         { path: "product/:id", element: <ProductDetails /> },
 
-        // Blog
+        // Public Blog
         { path: "blog", element: <Blog /> },
         { path: "blog/:section", element: <Blog /> },
 
-        // Pages
+        // Public Pages
         { path: "pages", element: <Pages /> },
         { path: "pages/:section", element: <Pages /> },
 
-        // Offers
+        // Public Offers
         { path: "offers", element: <Offers /> },
         { path: "offers/:offer", element: <Offers /> },
-
-        // Admin
-        { path: "admin", element: <Admin /> },
 
         // Common Pages
         { path: "help", element: <Help /> },
@@ -135,11 +140,49 @@ export default function App() {
         { path: "english", element: <English /> },
         { path: "dollar", element: <Dollar /> },
 
-        // Shopping
-        { path: "cart", element: <Cart /> },
-        { path: "wishlist", element: <Wishlist /> },
-        { path: "compare", element: <Compare /> },
-        { path: "checkout", element: <Checkout /> },
+        // Protected Shopping Pages
+        {
+          path: "cart",
+          element: (
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "wishlist",
+          element: (
+            <ProtectedRoute>
+              <Wishlist />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "compare",
+          element: (
+            <ProtectedRoute>
+              <Compare />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "checkout",
+          element: (
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          ),
+        },
+
+        // Protected Admin
+        {
+          path: "admin",
+          element: (
+            <ProtectedRoute>
+              <Admin />
+            </ProtectedRoute>
+          ),
+        },
       ],
     },
   ]);

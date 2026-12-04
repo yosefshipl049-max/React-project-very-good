@@ -1,18 +1,32 @@
 
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useShop, type ShopProduct } from "../context/ShopContext";
 
 import {
   FaCartShopping,
   FaHeart,
-  FaStar,
-  FaMinus,
-  FaPlus,
+  FaScaleBalanced,
+  FaMagnifyingGlass,
+  FaSliders,
+  FaXmark,
+  FaArrowRight,
 } from "react-icons/fa6";
+
+type SortOption = "default" | "low" | "high" | "name";
+
+function getCategory(product: ShopProduct) {
+  return (product.category || product.type || "Other").trim();
+}
+
+function getPrice(price: ShopProduct["price"]) {
+  const value = Number(String(price).replace(/[^0-9.]/g, ""));
+  return Number.isFinite(value) ? value : 0;
+}
 
 export default function Products() {
   const { filter } = useParams<{ filter?: string }>();
+  const navigate = useNavigate();
 
   const {
     products,
@@ -22,532 +36,586 @@ export default function Products() {
     toggleWishlist,
     toggleCompare,
     wishlistItems,
+    compareItems,
   } = useShop();
 
-  const [selectedProduct, setSelectedProduct] =
-    useState<ShopProduct | null>(null);
+  const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedWeight, setSelectedWeight] = useState("");
+  const [sort, setSort] = useState<SortOption>("default");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [mobileFilters, setMobileFilters] = useState(false);
+  const [hoveredProduct, setHoveredProduct] = useState<number | null>(null);
 
-  const [selectedImage, setSelectedImage] = useState("");
-  const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("Description");
+  const categories = useMemo(
+    () =>
+      Array.from(
+        new Set(products.map((product) => getCategory(product)))
+      ).sort(),
+    [products]
+  );
 
-  // Filter products according to the URL
-  const filteredProducts = products.filter((product) => {
-    const status = (product.status || "").toLowerCase().trim();
-    const discount = (product.discount || "").toString().trim();
+  const weights = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          products
+            .map((product) => product.weight?.trim())
+            .filter((weight): weight is string => Boolean(weight))
+        )
+      ).sort(),
+    [products]
+  );
 
-    switch (filter) {
-      case "new":
-        return status.includes("new");
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
 
-      case "featured":
-        return status.includes("featured");
-
-      case "best-sellers":
-        return (
-          status.includes("best seller") ||
-          status.includes("bestseller")
-        );
-
-      case "on-sale":
-        return status.includes("sale") || discount !== "";
-
-      default:
-        return true;
+    // Existing URL filters
+    if (filter === "new") {
+      result = result.filter((product) =>
+        (product.status || "").toLowerCase().includes("new")
+      );
+    } else if (filter === "featured") {
+      result = result.filter((product) =>
+        (product.status || "").toLowerCase().includes("featured")
+      );
+    } else if (filter === "best-sellers") {
+      result = result.filter((product) => {
+        const status = (product.status || "").toLowerCase();
+        return status.includes("best seller") || status.includes("bestseller");
+      });
+    } else if (filter === "on-sale") {
+      result = result.filter(
+        (product) =>
+          (product.status || "").toLowerCase().includes("sale") ||
+          Boolean(product.discount)
+      );
     }
-  });
 
-  // Reset selected product when the route changes
-  useEffect(() => {
-    setSelectedProduct(null);
-    setSelectedImage("");
-    setQuantity(1);
-    setActiveTab("Description");
-  }, [filter]);
+    // Search
+    if (search.trim()) {
+      const query = search.toLowerCase().trim();
+
+      result = result.filter((product) =>
+        [
+          product.title,
+          product.type,
+          product.category,
+          product.weight,
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(query))
+      );
+    }
+
+    // Category
+    if (selectedCategory) {
+      result = result.filter(
+        (product) => getCategory(product) === selectedCategory
+      );
+    }
+
+    // Weight
+    if (selectedWeight) {
+      result = result.filter(
+        (product) => product.weight?.trim() === selectedWeight
+      );
+    }
+
+    // Price
+    if (minPrice !== "") {
+      result = result.filter(
+        (product) => getPrice(product.price) >= Number(minPrice)
+      );
+    }
+
+    if (maxPrice !== "") {
+      result = result.filter(
+        (product) => getPrice(product.price) <= Number(maxPrice)
+      );
+    }
+
+    // Sorting
+    if (sort === "low") {
+      result.sort((a, b) => getPrice(a.price) - getPrice(b.price));
+    } else if (sort === "high") {
+      result.sort((a, b) => getPrice(b.price) - getPrice(a.price));
+    } else if (sort === "name") {
+      result.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return result;
+  }, [
+    products,
+    filter,
+    search,
+    selectedCategory,
+    selectedWeight,
+    minPrice,
+    maxPrice,
+    sort,
+  ]);
+
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedCategory("");
+    setSelectedWeight("");
+    setMinPrice("");
+    setMaxPrice("");
+    setSort("default");
+  };
+
+  const hasFilters =
+    search !== "" ||
+    selectedCategory !== "" ||
+    selectedWeight !== "" ||
+    minPrice !== "" ||
+    maxPrice !== "";
 
   if (productsLoading) {
     return (
-      <p className="text-center py-20 text-second">
+      <div className="py-24 text-center text-second">
         Loading Products...
-      </p>
+      </div>
     );
   }
 
   if (productsError) {
     return (
-      <p className="text-center py-20 text-red-500">
+      <div className="py-24 text-center text-red-500">
         {productsError}
-      </p>
+      </div>
     );
   }
 
-  if (filteredProducts.length === 0) {
-    return (
-      <section className="container mx-auto px-4 py-20 text-center">
-        <h2 className="text-2xl font-bold text-second mb-3">
-          No Products Found
-        </h2>
-
-        <p className="text-gray-500">
-          There are no products in this section yet.
-        </p>
-      </section>
-    );
-  }
-
-  const product =
-    selectedProduct &&
-    filteredProducts.some((item) => item.id === selectedProduct.id)
-      ? selectedProduct
-      : filteredProducts[0];
-
-  const images = [
-    product.image,
-    ...(product.hoverImage ? [product.hoverImage] : []),
-  ];
-
-  const currentImage = images.includes(selectedImage)
-    ? selectedImage
-    : product.image;
-
-  const relatedProducts = filteredProducts.filter(
-    (item) => item.id !== product.id
-  );
-
-  const tabs = [
-    "Description",
-    "Specifications",
-    "Vendor",
-    "Reviews",
-  ];
-
-  const sectionTitles: Record<string, string> = {
+  const titles: Record<string, string> = {
     new: "New Products",
     featured: "Featured Products",
     "best-sellers": "Best Sellers",
-    "on-sale": "On Sale Products",
+    "on-sale": "On Sale",
   };
 
-  const sectionTitle = sectionTitles[filter || ""] || "Our Products";
-
-  function selectProduct(item: ShopProduct) {
-    setSelectedProduct(item);
-    setSelectedImage("");
-    setQuantity(1);
-    setActiveTab("Description");
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
+  const title = titles[filter || ""] || "Our Products";
 
   return (
-    <section className="container mx-auto px-4 md:px-10 lg:px-16 py-12">
+    <section className="bg-white py-10">
+      <div className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
 
-      {/* Section Heading */}
-      <div className="mb-10">
-        <h2 className="text-2xl md:text-3xl font-bold text-second">
-          {sectionTitle}
-        </h2>
-
-        <p className="text-gray-500 mt-2">
-          Explore our products and find your favorites.
-        </p>
-      </div>
-
-      {/* Main Product */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-
-        {/* Product Images */}
-        <div>
-          <div className="bg-white border border-gray-100 rounded-lg h-[350px] md:h-[500px] flex items-center justify-center overflow-hidden">
-            <img
-              src={currentImage}
-              alt={product.title}
-              className="w-full h-full object-contain p-6"
-            />
+        {/* Page Heading */}
+        <div className="mb-8">
+          <div className="mb-3 flex items-center gap-2 text-sm text-gray-400">
+            <span>Home</span>
+            <FaArrowRight size={10} />
+            <span className="text-green">Shop</span>
           </div>
 
-          {/* Thumbnails */}
-          <div className="flex gap-3 mt-4">
-            {images.map((image, index) => (
-              <button
-                key={`${product.id}-${index}`}
-                type="button"
-                onClick={() => setSelectedImage(image)}
-                className={`w-20 h-20 border rounded-lg overflow-hidden ${
-                  currentImage === image
-                    ? "border-green"
-                    : "border-gray-200"
-                }`}
-              >
-                <img
-                  src={image}
-                  alt={`${product.title} ${index + 1}`}
-                  className="w-full h-full object-contain p-2"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Product Information */}
-        <div className="flex flex-col justify-center">
-
-          {product.status && (
-            <span className="bg-green text-white text-xs px-3 py-1 rounded w-fit mb-4">
-              {product.status}
-            </span>
-          )}
-
-          <p className="text-green text-sm mb-3">
-            {product.type}
-          </p>
-
-          <h1 className="text-second text-3xl md:text-4xl font-bold mb-5">
-            {product.title}
+          <h1 className="text-2xl font-bold text-second sm:text-3xl">
+            {title}
           </h1>
 
-          {/* Rating */}
-          <div className="flex items-center gap-1 mb-5">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <FaStar
-                key={star}
-                className={
-                  star <= 4
-                    ? "text-yellow-400"
-                    : "text-gray-300"
-                }
-              />
-            ))}
+          <p className="mt-2 text-sm text-gray-500">
+            Browse our products and find what you need.
+          </p>
+        </div>
 
-            <span className="text-gray-400 text-sm ml-2">
-              (4.0)
-            </span>
-          </div>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)]">
 
-          {/* Price */}
-          <div className="flex items-center gap-4 mb-5">
-            <span className="text-green text-3xl font-bold">
-              {product.price}
-            </span>
+          {/* Sidebar */}
+          <aside
+            className={`${
+              mobileFilters ? "block" : "hidden"
+            } h-fit rounded-lg border border-gray-200 bg-white p-5 lg:sticky lg:top-5 lg:block`}
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-second">
+                Filter Products
+              </h2>
 
-            {product.oldPrice && (
-              <span className="text-gray-400 text-lg line-through">
-                {product.oldPrice}
-              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFilters(false)}
+                className="text-gray-400 hover:text-red-500 lg:hidden"
+                aria-label="Close filters"
+              >
+                <FaXmark size={20} />
+              </button>
+            </div>
+
+            {/* Categories */}
+            <div className="border-b border-gray-100 pb-6">
+              <h3 className="mb-4 font-semibold text-second">
+                Categories
+              </h3>
+
+              <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("")}
+                  className={`flex items-center justify-between text-left text-sm transition ${
+                    selectedCategory === ""
+                      ? "font-semibold text-green"
+                      : "text-gray-500 hover:text-green"
+                  }`}
+                >
+                  All Categories
+                  <span>{products.length}</span>
+                </button>
+
+                {categories.map((category) => {
+                  const count = products.filter(
+                    (product) => getCategory(product) === category
+                  ).length;
+
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => setSelectedCategory(category)}
+                      className={`flex items-center justify-between gap-2 text-left text-sm transition ${
+                        selectedCategory === category
+                          ? "font-semibold text-green"
+                          : "text-gray-500 hover:text-green"
+                      }`}
+                    >
+                      <span>{category}</span>
+                      <span className="text-xs text-gray-400">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Weight */}
+            <div className="border-b border-gray-100 py-6">
+              <h3 className="mb-4 font-semibold text-second">
+                Weight
+              </h3>
+
+              <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedWeight("")}
+                  className={`text-left text-sm transition ${
+                    !selectedWeight
+                      ? "font-semibold text-green"
+                      : "text-gray-500 hover:text-green"
+                  }`}
+                >
+                  All Weights
+                </button>
+
+                {weights.map((weight) => (
+                  <label
+                    key={weight}
+                    className="flex cursor-pointer items-center gap-3 text-sm text-gray-500 hover:text-green"
+                  >
+                    <input
+                      type="radio"
+                      name="weight"
+                      checked={selectedWeight === weight}
+                      onChange={() => setSelectedWeight(weight)}
+                      className="accent-[#5CAF90]"
+                    />
+                    {weight}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Price */}
+            <div className="py-6">
+              <h3 className="mb-4 font-semibold text-second">
+                Price Range
+              </h3>
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Min"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  className="min-w-0 rounded-md border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green"
+                />
+
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Max"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  className="min-w-0 rounded-md border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="w-full rounded-md border border-green py-2.5 text-sm font-semibold text-green transition hover:bg-green hover:text-white"
+            >
+              Clear Filters
+            </button>
+          </aside>
+
+          {/* Products Area */}
+          <div className="min-w-0">
+
+            {/* Search & Sort */}
+            <div className="mb-6 flex flex-col gap-4 rounded-lg border border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileFilters((prev) => !prev)}
+                  className="flex shrink-0 items-center gap-2 rounded-md border border-gray-200 px-3 py-2.5 text-sm text-second hover:border-green hover:text-green lg:hidden"
+                >
+                  <FaSliders />
+                  Filters
+                </button>
+
+                <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+                  <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search products..."
+                    className="w-full rounded-md border border-gray-200 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-green"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <p className="whitespace-nowrap text-xs text-gray-500 sm:text-sm">
+                  {filteredProducts.length} Products
+                </p>
+
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortOption)}
+                  className="min-w-0 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm text-second outline-none focus:border-green"
+                >
+                  <option value="default">Default Sorting</option>
+                  <option value="low">Price: Low to High</option>
+                  <option value="high">Price: High to Low</option>
+                  <option value="name">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Active Filters */}
+            {hasFilters && (
+              <div className="mb-5 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-gray-500">
+                  Active filters:
+                </span>
+
+                {selectedCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("")}
+                    className="rounded-full bg-[#F3F8F5] px-3 py-1.5 text-xs text-green"
+                  >
+                    {selectedCategory} ×
+                  </button>
+                )}
+
+                {selectedWeight && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedWeight("")}
+                    className="rounded-full bg-[#F3F8F5] px-3 py-1.5 text-xs text-green"
+                  >
+                    {selectedWeight} ×
+                  </button>
+                )}
+
+                {(minPrice || maxPrice) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMinPrice("");
+                      setMaxPrice("");
+                    }}
+                    className="rounded-full bg-[#F3F8F5] px-3 py-1.5 text-xs text-green"
+                  >
+                    Price ×
+                  </button>
+                )}
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="rounded-full bg-[#F3F8F5] px-3 py-1.5 text-xs text-green"
+                  >
+                    Search: {search} ×
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-xs text-red-500 hover:underline"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
+            {/* Product Grid */}
+            {filteredProducts.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+
+                {filteredProducts.map((item) => {
+                  const isWishlisted = wishlistItems.some(
+                    (product) => product.id === item.id
+                  );
+
+                  const isCompared = compareItems.some(
+                    (product) => product.id === item.id
+                  );
+
+                  const showHover =
+                    hoveredProduct === item.id && Boolean(item.hoverImage);
+
+                  return (
+                    <article
+                      key={item.id}
+                      className="group min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white transition duration-300 hover:border-green/40 hover:shadow-lg"
+                    >
+                      {/* Image */}
+                      <div
+                        className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden bg-white sm:h-52"
+                        onMouseEnter={() => setHoveredProduct(item.id)}
+                        onMouseLeave={() => setHoveredProduct(null)}
+                        onClick={() =>
+                          navigate(`/product/${item.id}`, {
+                            state: { product: item },
+                          })
+                        }
+                      >
+                        <img
+                          src={
+                            showHover && item.hoverImage
+                              ? item.hoverImage
+                              : item.image
+                          }
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105 sm:p-5"
+                        />
+
+                        {item.status && (
+                          <span className="absolute left-2 top-2 rounded-sm bg-green px-2 py-1 text-[10px] font-semibold text-white">
+                            {item.status}
+                          </span>
+                        )}
+
+                        {/* Actions */}
+                        <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 translate-y-3 gap-2 opacity-100 transition duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+                          <button
+                            type="button"
+                            aria-label="Add to cart"
+                            onClick={() => addToCart(item)}
+                            className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-second transition hover:bg-green hover:text-white"
+                          >
+                            <FaCartShopping size={13} />
+                          </button>
+
+                          <button
+                            type="button"
+                            aria-label="Add to wishlist"
+                            onClick={() => toggleWishlist(item)}
+                            className={`flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white transition hover:bg-green hover:text-white ${
+                              isWishlisted ? "text-red-500" : "text-second"
+                            }`}
+                          >
+                            <FaHeart size={13} />
+                          </button>
+
+                          <button
+                            type="button"
+                            aria-label="Compare product"
+                            onClick={() => toggleCompare(item)}
+                            className={`flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white transition hover:bg-green hover:text-white ${
+                              isCompared ? "text-green" : "text-second"
+                            }`}
+                          >
+                            <FaScaleBalanced size={13} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Details */}
+                      <div className="border-t border-gray-100 p-3 sm:p-4">
+                        <p className="mb-1 truncate text-xs text-gray-400">
+                          {getCategory(item)}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/product/${item.id}`, {
+                              state: { product: item },
+                            })
+                          }
+                          className="mb-2 line-clamp-2 min-h-10 w-full text-left text-sm font-semibold text-second transition hover:text-green sm:text-base"
+                        >
+                          {item.title}
+                        </button>
+
+                        {item.weight && (
+                          <p className="mb-2 text-xs text-gray-400">
+                            Weight: {item.weight}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-green">
+                            {item.price}
+                          </span>
+
+                          {item.oldPrice && (
+                            <span className="text-xs text-gray-400 line-through">
+                              {item.oldPrice}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-gray-100 py-20 text-center">
+                <FaMagnifyingGlass className="mx-auto mb-4 text-3xl text-gray-300" />
+
+                <h3 className="mb-2 text-xl font-bold text-second">
+                  No Products Found
+                </h3>
+
+                <p className="mb-5 text-sm text-gray-500">
+                  Try changing your search or filters.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-md bg-green px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  Clear Filters
+                </button>
+              </div>
             )}
           </div>
-
-          {product.discount && (
-            <p className="text-red-500 mb-5">
-              Discount: {product.discount}
-            </p>
-          )}
-
-          <div className="border-t border-gray-200 my-5" />
-
-          <p className="text-gray-500 mb-3">
-            Weight: {product.weight}
-          </p>
-
-          <p className="text-gray-500 leading-7 mb-8">
-            Discover {product.title} and enjoy a great shopping
-            experience with our selected products.
-          </p>
-
-          {/* Quantity */}
-          <div className="flex flex-wrap items-center gap-4 mb-6">
-
-            <div className="flex items-center border border-gray-200 rounded-lg">
-
-              <button
-                type="button"
-                onClick={() =>
-                  setQuantity((prev) => Math.max(1, prev - 1))
-                }
-                className="w-11 h-11 flex items-center justify-center text-second hover:text-green"
-              >
-                <FaMinus size={12} />
-              </button>
-
-              <span className="w-12 text-center font-semibold text-second">
-                {quantity}
-              </span>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setQuantity((prev) => prev + 1)
-                }
-                className="w-11 h-11 flex items-center justify-center text-second hover:text-green"
-              >
-                <FaPlus size={12} />
-              </button>
-
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                for (let i = 0; i < quantity; i++) {
-                  addToCart(product);
-                }
-              }}
-              className="flex-1 min-w-[180px] bg-green text-white py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition"
-            >
-              <FaCartShopping />
-              Add To Cart
-            </button>
-
-          </div>
-
-          {/* Wishlist & Compare */}
-          <div className="flex gap-5 text-sm">
-
-            <button
-              type="button"
-              onClick={() => toggleWishlist(product)}
-              className="flex items-center gap-2 text-gray-500 hover:text-red-500 transition"
-            >
-              <FaHeart
-                className={
-                  wishlistItems.some(
-                    (item) => item.id === product.id
-                  )
-                    ? "text-red-500"
-                    : ""
-                }
-              />
-              Add To Wishlist
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleCompare(product)}
-              className="text-gray-500 hover:text-green transition"
-            >
-              Compare
-            </button>
-
-          </div>
-
         </div>
       </div>
-
-      {/* Product Tabs */}
-      <div className="mt-16 border border-gray-200 rounded-lg">
-
-        <div className="flex flex-wrap border-b border-gray-200">
-
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`px-5 md:px-7 py-4 text-sm font-semibold transition ${
-                activeTab === tab
-                  ? "text-green border-b-2 border-green"
-                  : "text-gray-500 hover:text-green"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-
-        </div>
-
-        <div className="p-6 md:p-8 text-gray-500 leading-8">
-
-          {activeTab === "Description" && (
-            <p>
-              {product.title} is one of our selected products.
-              Explore its details and add it to your shopping cart.
-            </p>
-          )}
-
-          {activeTab === "Specifications" && (
-            <div>
-              <p>Product: {product.title}</p>
-              <p>Category: {product.type}</p>
-              <p>Weight: {product.weight}</p>
-              <p>Price: {product.price}</p>
-            </div>
-          )}
-
-          {activeTab === "Vendor" && (
-            <p>
-              Available in our online store.
-            </p>
-          )}
-
-          {activeTab === "Reviews" && (
-            <p>
-              No reviews available yet.
-            </p>
-          )}
-
-        </div>
-      </div>
-
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <div className="mt-16">
-
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-second">
-              Related <span className="text-green">Products</span>
-            </h2>
-
-            <p className="text-gray-500 mt-2">
-              You may also like these products.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-
-            {relatedProducts.map((item) => (
-              <RelatedProduct
-                key={item.id}
-                item={item}
-                addToCart={addToCart}
-                toggleWishlist={toggleWishlist}
-                wishlistItems={wishlistItems}
-                onSelect={selectProduct}
-              />
-            ))}
-
-          </div>
-        </div>
-      )}
-
     </section>
-  );
-}
-
-type RelatedProductProps = {
-  item: ShopProduct;
-  addToCart: (product: ShopProduct) => void;
-  toggleWishlist: (product: ShopProduct) => void;
-  wishlistItems: ShopProduct[];
-  onSelect: (product: ShopProduct) => void;
-};
-
-function RelatedProduct({
-  item,
-  addToCart,
-  toggleWishlist,
-  wishlistItems,
-  onSelect,
-}: RelatedProductProps) {
-  const [showHover, setShowHover] = useState(false);
-
-  return (
-    <div
-      onClick={() => onSelect(item)}
-      className="group border border-gray-200 bg-white rounded-lg overflow-hidden hover:shadow-lg transition cursor-pointer"
-    >
-
-      {/* Product Image */}
-      <div
-        className="relative h-44 md:h-52 bg-white"
-        onMouseEnter={() => setShowHover(true)}
-        onMouseLeave={() => setShowHover(false)}
-      >
-
-        <img
-          src={
-            showHover && item.hoverImage
-              ? item.hoverImage
-              : item.image
-          }
-          alt={item.title}
-          className="w-full h-full object-contain p-4 transition"
-        />
-
-        {item.status && (
-          <span className="absolute top-2 right-2 bg-green text-white text-[10px] px-2 py-1">
-            {item.status}
-          </span>
-        )}
-
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 opacity-0 group-hover:opacity-100 transition">
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              addToCart(item);
-            }}
-            aria-label="Add to cart"
-            className="w-9 h-9 bg-white border border-gray-200 flex items-center justify-center hover:bg-green hover:text-white transition"
-          >
-            <FaCartShopping size={13} />
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleWishlist(item);
-            }}
-            aria-label="Add to wishlist"
-            className="w-9 h-9 bg-white border border-gray-200 flex items-center justify-center hover:bg-green hover:text-white transition"
-          >
-            <FaHeart
-              size={13}
-              className={
-                wishlistItems.some(
-                  (product) => product.id === item.id
-                )
-                  ? "text-red-500"
-                  : ""
-              }
-            />
-          </button>
-
-        </div>
-      </div>
-
-      {/* Product Details */}
-      <div className="p-3 border-t border-gray-100">
-
-        <p className="text-gray-400 text-xs mb-1">
-          {item.type}
-        </p>
-
-        <h3 className="text-second font-semibold text-sm line-clamp-2 min-h-10">
-          {item.title}
-        </h3>
-
-        <div className="flex items-center gap-1 my-2">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <FaStar
-              key={star}
-              className={
-                star <= 4
-                  ? "text-yellow-400"
-                  : "text-gray-300"
-              }
-              size={11}
-            />
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-green font-bold text-sm">
-            {item.price}
-          </span>
-
-          {item.oldPrice && (
-            <span className="text-gray-400 text-xs line-through">
-              {item.oldPrice}
-            </span>
-          )}
-        </div>
-
-      </div>
-    </div>
   );
 }

@@ -16,6 +16,7 @@ export type ShopProduct = {
   hoverImage: string | null;
   status: string | null;
   type: string;
+  category: string | null;
   title: string;
   weight: string;
   price: string;
@@ -108,6 +109,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           hoverImage: product.hover_image_url,
           status: product.status,
           type: product.type,
+          category: product.category ?? null,
           title: product.title,
           weight: product.weight,
           price: `$${Number(product.price).toFixed(2)}`,

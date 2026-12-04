@@ -1,13 +1,12 @@
-
 import { Link } from "react-router-dom";
 
 const TlinksFooter = [
-  { Path: "categoris", name: "Dried Fruit" },
-  { Path: "categoris", name: "Cookies" },
-  { Path: "categoris", name: "Foods" },
-  { Path: "categoris", name: "Fresh Fruit" },
-  { Path: "categoris", name: "Tuber Root" },
-  { Path: "categoris", name: "Vegetables" },
+  { Path: "/categoris/dried-fruit", name: "Dried Fruit" },
+  { Path: "/categoris/cookies", name: "Cookies" },
+  { Path: "/categoris/foods", name: "Foods" },
+  { Path: "/categoris/fresh-fruit", name: "Fresh Fruit" },
+  { Path: "/categoris/tuber-root", name: "Tuber Root" },
+  { Path: "/categoris/vegetables", name: "Vegetables" },
 ];
 
 export default function Category() {
@@ -17,9 +16,9 @@ export default function Category() {
 
       <hr className="w-full border-gray-200" />
 
-      {TlinksFooter.map((e, index) => (
+      {TlinksFooter.map((e) => (
         <Link
-          key={index}
+          key={e.Path}
           to={e.Path}
           className="w-fit max-w-full break-words py-1 transition-colors duration-300 hover:text-green"
         >

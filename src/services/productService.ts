@@ -1,6 +1,7 @@
 
 import { supabase } from "../lib/supabase";
 
+// Get all products
 export async function getProducts() {
   const { data, error } = await supabase
     .from("products")
@@ -14,6 +15,7 @@ export async function getProducts() {
   return data;
 }
 
+// Upload product image
 export async function uploadProductImage(file: File) {
   const fileName = `${Date.now()}-${file.name}`;
 
@@ -32,13 +34,15 @@ export async function uploadProductImage(file: File) {
   return data.publicUrl;
 }
 
+// Add new product
 export async function addProduct(product: {
   title: string;
   type: string;
+  category?: string | null;
   weight: string;
   price: number;
   old_price: number;
-discount: string | null;
+  discount: string | null;
   status: string;
   image_url: string;
   hover_image_url: string;

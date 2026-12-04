@@ -13,13 +13,13 @@ import {
 } from "react-icons/fa6";
 
 import { useShop, type ShopProduct } from "../context/ShopContext";
-import DealProducts from "../components/DealProducts";
 
 const responsivePadding =
   "px-[clamp(12px,calc(8.585vw_-_20.2px),100px)]";
 
 export default function Wishlist() {
   const {
+    products,
     wishlistItems,
     toggleWishlist,
     addToCart,
@@ -175,7 +175,7 @@ export default function Wishlist() {
         </div>
 
         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
-          {DealProducts.map((item) => (
+          {products.slice(0, 5).map((item) => (
             <div
               key={item.id}
               className="min-w-0 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer"
